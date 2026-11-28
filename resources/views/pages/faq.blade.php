@@ -1,135 +1,125 @@
 @php
+    $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
+    $contactEmail = \App\Models\SiteSetting::get('contact_email', 'support@zytrixonlabs.com');
     $faqs = \App\Models\LandingFaq::active()->get();
-    $categories = $faqs->pluck('category')->unique()->filter();
+    $categories = $faqs->pluck('category')->filter()->unique()->values();
 @endphp
 
 <x-landing-layout>
-    <x-slot name="title">FAQ - {{ \App\Models\SiteSetting::get('site_name', 'SWS Pathology') }}</x-slot>
+    <x-slot name="title">FAQ - {{ $siteName }}</x-slot>
 
-    <div class="bg-white text-zinc-700 selection:bg-brand-500/10 selection:text-brand-700 font-sans overflow-hidden">
+    <!-- Hero -->
+    <section class="surface-tint clinical-grid-bg border-b border-zinc-200/80 pt-16 pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-zinc-200 shadow-xs text-brand-700 text-xs font-bold uppercase tracking-widest">
+                <i class="feather-life-buoy" aria-hidden="true"></i> Help Center
+            </span>
+            <h1 class="font-display font-extrabold tracking-tight text-zinc-950 page-headline">
+                Frequently Asked <span class="text-brand-600">Questions</span>
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto leading-relaxed prose-lead">
+                Everything you need to know about our LIS platform, billing, analyzer integrations, and security.
+            </p>
+        </div>
+    </section>
 
-        <section class="pt-32 pb-20 relative overflow-hidden bg-zinc-50 border-b border-zinc-100">
-            <div class="absolute inset-0 z-0 pointer-events-none">
-                <div
-                    class="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand-400/10 blur-[150px] rounded-full translate-x-1/2 -translate-y-1/4">
-                </div>
-                <div
-                    class="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-indigo-400/5 blur-[150px] rounded-full -translate-x-1/2 translate-y-1/4">
-                </div>
-            </div>
+    <!-- Interactive Category & Searchable Native Accordions -->
+    <section class="py-16 sm:py-20 bg-white border-b border-zinc-100" aria-labelledby="all-faq-heading">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"
+             x-data="{
+                selectedCategory: 'all',
+                query: '',
+                matches(category, text) {
+                    const catOk = this.selectedCategory === 'all' || category === this.selectedCategory;
+                    const q = this.query.trim().toLowerCase();
+                    const textOk = q === '' || text.includes(q);
+                    return catOk && textOk;
+                }
+             }">
 
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
-                <span
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-zinc-200 shadow-sm text-brand-600 text-xs font-bold uppercase tracking-widest mb-8">
-                    <i class="feather-life-buoy text-sm"></i> Help Center
-                </span>
+            <h2 id="all-faq-heading" class="sr-only">Search and browse answers</h2>
 
-                <h1
-                    class="font-display text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 text-zinc-900 leading-[1.1]">
-                    Frequently Asked <br class="hidden md:block" />
-                    <span
-                        class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Questions</span>
-                </h1>
-
-                <p class="text-xl text-zinc-600 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
-                    Everything you need to know about our platform, billing, and technical integrations. Can't find an
-                    answer? We're here to help.
-                </p>
-            </div>
-        </section>
-
-        <section class="py-24 bg-white relative z-10">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-                @if($categories->count() > 1)
-                    <div class="flex flex-wrap items-center justify-center gap-2 mb-12 reveal">
-                        <span
-                            class="px-5 py-2 rounded-full bg-zinc-900 text-white text-sm font-semibold shadow-md cursor-default">All</span>
-                        @foreach($categories as $category)
-                            <span
-                                class="px-5 py-2 rounded-full bg-zinc-50 border border-zinc-200 text-zinc-600 hover:bg-zinc-100 text-sm font-medium transition-colors cursor-pointer">{{ $category }}</span>
-                        @endforeach
+            <!-- Search Landmark -->
+            <search class="mb-6">
+                <form onsubmit="return false;" class="relative">
+                    <label for="faq-search" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2">Filter questions by keyword</label>
+                    <div class="relative">
+                        <i class="feather-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" aria-hidden="true"></i>
+                        <input id="faq-search"
+                               type="search"
+                               x-model="query"
+                               placeholder="Search analyzers, billing, WhatsApp, security..."
+                               class="landing-input pl-11">
                     </div>
-                @endif
+                </form>
+            </search>
 
-                <div class="space-y-3" x-data="{ active: null }">
-                    @foreach($faqs as $i => $faq)
-                        <div class="reveal delay-{{ ($i % 6) + 1 }} bg-white rounded-2xl border border-zinc-200 overflow-hidden transition-all duration-300 hover:border-brand-300 hover:shadow-md"
-                            :class="active === {{ $faq->id }} ? 'ring-1 ring-brand-500/20 shadow-md border-brand-300' : ''">
-                            <button @click="active = active === {{ $faq->id }} ? null : {{ $faq->id }}"
-                                class="w-full flex items-center justify-between p-6 text-left focus:outline-none group">
-
-                                <h6
-                                    class="font-bold text-zinc-900 pr-4 text-lg group-hover:text-brand-600 transition-colors duration-300">
-                                    {{ $faq->question }}
-                                </h6>
-
-                                <div class="w-10 h-10 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:bg-brand-50 group-hover:border-brand-100"
-                                    :class="active === {{ $faq->id }} ? 'bg-brand-50 border-brand-100' : ''">
-                                    <i class="feather-chevron-down text-zinc-400 text-sm transition-transform duration-300 group-hover:text-brand-600"
-                                        :class="active === {{ $faq->id }} ? 'rotate-180 text-brand-600' : ''"></i>
-                                </div>
-                            </button>
-
-                            <div x-show="active === {{ $faq->id }}" x-collapse>
-                                <div class="px-6 pb-6 pt-2">
-                                    <div class="h-px w-full bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-100 mb-6">
-                                    </div>
-                                    <div class="text-base text-zinc-600 leading-relaxed font-medium">
-                                        {{ $faq->answer }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            @if($categories->count() > 1)
+                <div class="flex flex-wrap items-center gap-2 mb-8" role="group" aria-label="Filter FAQs by category">
+                    <button type="button"
+                            @click="selectedCategory = 'all'"
+                            :aria-pressed="(selectedCategory === 'all').toString()"
+                            :class="selectedCategory === 'all' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'"
+                            class="min-h-10 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-colors">
+                        All Topics
+                    </button>
+                    @foreach($categories as $category)
+                        @php $catVal = strtolower((string) $category); @endphp
+                        <button type="button"
+                                @click="selectedCategory = '{{ $catVal }}'"
+                                :aria-pressed="(selectedCategory === '{{ $catVal }}').toString()"
+                                :class="selectedCategory === '{{ $catVal }}' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'"
+                                class="min-h-10 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold capitalize transition-colors">
+                            {{ $category }}
+                        </button>
                     @endforeach
                 </div>
+            @endif
+
+            <div class="space-y-3">
+                @foreach($faqs as $faq)
+                    @php
+                        $catSlug = strtolower((string) ($faq->category ?: 'general'));
+                        $searchBlob = strtolower($faq->question . ' ' . $faq->answer);
+                    @endphp
+                    <details class="faq-item bg-white rounded-2xl border border-zinc-200 hover:border-brand-300 px-5 sm:px-6 transition-colors"
+                             x-show="matches(@js($catSlug), @js($searchBlob))">
+                        <summary class="faq-summary py-4 font-semibold text-zinc-950 text-base">
+                            <span>{{ $faq->question }}</span>
+                        </summary>
+                        <div class="pb-5 pl-8 text-sm sm:text-base text-zinc-600 leading-relaxed">
+                            {{ $faq->answer }}
+                        </div>
+                    </details>
+                @endforeach
             </div>
-        </section>
 
-        <section class="py-24 bg-zinc-50/50 border-t border-zinc-100">
-            <div class="max-w-4xl mx-auto px-4 text-center reveal">
-                <div
-                    class="relative bg-white rounded-[2.5rem] p-12 border border-zinc-200 shadow-xl overflow-hidden group hover:border-brand-200 transition-colors duration-500">
+            @if($faqs->isEmpty())
+                <div class="text-center py-12 bg-zinc-50 rounded-2xl border border-zinc-200 text-zinc-600 text-sm">
+                    No FAQs have been published yet. Please contact our team directly for any questions.
+                </div>
+            @endif
+        </div>
+    </section>
 
-                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-50/80 pointer-events-none">
-                    </div>
-                    <div
-                        class="absolute -top-24 -right-24 w-64 h-64 bg-brand-500/5 blur-[80px] rounded-full group-hover:bg-brand-500/10 transition-colors duration-500">
-                    </div>
-
-                    <div class="relative z-10">
-                        <div
-                            class="w-20 h-20 bg-brand-50 border border-brand-100 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-inner">
-                            <div class="relative">
-                                <span class="absolute -right-1 -top-1 flex h-3 w-3">
-                                    <span
-                                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                    <span
-                                        class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white"></span>
-                                </span>
-                                <i class="feather-message-circle text-brand-600 text-3xl"></i>
-                            </div>
-                        </div>
-
-                        <h3 class="font-display text-3xl md:text-4xl font-extrabold text-zinc-900 mb-4 tracking-tight">
-                            Still Have Questions?</h3>
-                        <p class="text-zinc-600 mb-10 text-lg font-medium max-w-lg mx-auto">Our specialized support team
-                            is always available to help you set up and optimize your laboratory operations.</p>
-
-                        <div class="flex flex-col sm:flex-row justify-center gap-4">
-                            <a href="{{ route('contact') }}"
-                                class="inline-flex justify-center items-center px-8 py-4 bg-zinc-900 hover:bg-brand-600 text-white rounded-full font-bold shadow-lg shadow-zinc-900/10 hover:shadow-brand-500/25 transition-all duration-300 transform hover:-translate-y-0.5">
-                                Contact Support
-                            </a>
-                            <a href="mailto:{{ \App\Models\SiteSetting::get('contact_email', 'support@swspathology.com') }}"
-                                class="inline-flex justify-center items-center px-8 py-4 bg-white text-zinc-700 rounded-full font-bold border border-zinc-200 hover:bg-zinc-50 hover:text-brand-600 transition-all duration-300">
-                                Email Us directly
-                            </a>
-                        </div>
-                    </div>
+    <!-- Support CTA -->
+    <section class="py-20 bg-zinc-50">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="bg-white rounded-3xl p-8 sm:p-12 border border-zinc-200 shadow-lg space-y-6">
+                <div class="w-16 h-16 bg-brand-50 border border-brand-200 rounded-2xl flex items-center justify-center mx-auto text-brand-700">
+                    <i class="feather-message-circle text-2xl" aria-hidden="true"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-zinc-950 section-headline">Still Have Questions?</h2>
+                <p class="text-zinc-600 text-base sm:text-lg max-w-lg mx-auto">Our onboarding engineers and support desk can answer any workflow or analyzer setup question.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-3.5 pt-1">
+                    <a href="{{ route('contact') }}" class="inline-flex justify-center items-center min-h-12 px-8 py-3.5 bg-zinc-950 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-colors">
+                        Contact Support
+                    </a>
+                    <a href="mailto:{{ $contactEmail }}" class="inline-flex justify-center items-center min-h-12 px-8 py-3.5 bg-white text-zinc-800 rounded-xl font-semibold border border-zinc-200 hover:bg-zinc-50 transition-colors">
+                        Email Us Directly
+                    </a>
                 </div>
             </div>
-        </section>
-
-    </div>
+        </div>
+    </section>
 </x-landing-layout>

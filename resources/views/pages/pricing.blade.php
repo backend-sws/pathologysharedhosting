@@ -1,4 +1,5 @@
 @php
+    $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
     $plans = \App\Models\LandingPlan::active()->orderBy('sort_order')->get();
     $faqs = \App\Models\LandingFaq::active()->where('category', 'pricing')->get();
 
@@ -7,113 +8,164 @@
     $heroDesc = \App\Models\SiteSetting::get('pricing_hero_desc', 'Predictable pricing for every stage of your laboratory\'s growth. No hidden fees.');
     $faqTitle = \App\Models\SiteSetting::get('pricing_faq_title', 'Pricing Questions');
     $ctaTitle = \App\Models\SiteSetting::get('pricing_cta_title', 'Upgrade Your Diagnostic Intelligence');
-    $ctaDesc = \App\Models\SiteSetting::get('pricing_cta_desc', 'Start your free trial today. No credit card required.');
+    $ctaDesc = \App\Models\SiteSetting::get('pricing_cta_desc', 'Schedule a personalized walkthrough tailored to your daily sample load.');
+
+    $planGridCols = match (min($plans->count(), 3)) {
+        1 => 'lg:grid-cols-1 max-w-md',
+        2 => 'lg:grid-cols-2 max-w-4xl',
+        default => 'lg:grid-cols-3 max-w-6xl',
+    };
 @endphp
 
 <x-landing-layout>
-    <x-slot name="title">Pricing - {{ \App\Models\SiteSetting::get('site_name', 'SWS Pathology') }}</x-slot>
+    <x-slot name="title">Pricing - {{ $siteName }}</x-slot>
 
     <!-- Hero -->
-    <section class="pt-32 pb-20 relative overflow-hidden">
-        <div class="absolute top-0 left-1/4 w-[600px] h-[600px] bg-brand-500/10 blur-[200px] rounded-full z-0"></div>
-        <div class="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-indigo-500/10 blur-[150px] rounded-full z-0">
-        </div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
-            <span
-                class="inline-block px-4 py-1.5 rounded-full bg-brand-50 text-brand-600 text-[11px] font-bold uppercase tracking-wider mb-6">{{ $heroSubtitle }}</span>
-            <h1 class="font-display text-5xl md:text-7xl font-extrabold tracking-tight mb-8">{!! format_landing_title($heroTitle, 'gradient-text') !!}</h1>
-            <p class="text-xl text-zinc-500 max-w-2xl mx-auto leading-relaxed">{{ $heroDesc }}</p>
+    <section class="surface-tint clinical-grid-bg border-b border-zinc-200/80 pt-16 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-zinc-200 shadow-xs text-brand-700 text-xs font-bold uppercase tracking-widest">
+                {{ $heroSubtitle }}
+            </span>
+            <h1 class="font-display font-extrabold tracking-tight text-zinc-950 page-headline max-w-4xl mx-auto">
+                {!! format_landing_title($heroTitle) !!}
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto leading-relaxed prose-lead">
+                {{ $heroDesc }}
+            </p>
         </div>
     </section>
 
-    <!-- Plan Cards -->
+    <!-- Plans Grid -->
     @if($plans->count())
-        <section class="pb-28">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid lg:grid-cols-{{ min($plans->count(), 3) }} gap-8 max-w-5xl mx-auto items-stretch">
-                    @foreach($plans as $i => $plan)
-                        @php $isPopular = !empty($plan->badge); @endphp
-                        <div class="reveal delay-{{ $i + 1 }} relative {{ $isPopular ? 'lg:scale-105 z-10' : '' }}">
+    <section class="py-20 bg-white border-b border-zinc-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 {{ $planGridCols }} gap-6 mx-auto items-stretch">
+                @foreach($plans as $plan)
+                    @php $isPopular = !empty($plan->badge); @endphp
+                    <div class="rounded-3xl p-8 flex flex-col border {{ $isPopular ? 'bg-zinc-950 text-white border-zinc-800 shadow-2xl shadow-zinc-950/15' : 'bg-white text-zinc-900 border-zinc-200 shadow-xs' }}">
+                        <div class="flex items-center justify-between gap-3 mb-5">
+                            <h2 class="text-xs font-bold uppercase tracking-widest {{ $isPopular ? 'text-brand-400' : 'text-zinc-500' }}">{{ $plan->name }}</h2>
                             @if($isPopular)
-                                <div
-                                    class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-brand-500 to-brand-700 text-[10px] font-bold uppercase tracking-wider px-5 py-1.5 rounded-full text-white shadow-lg shadow-brand-500/30 z-20">
-                                    {{ $plan->badge }}</div>
+                                <span class="px-3 py-1 rounded-full bg-brand-600 text-white text-[11px] font-semibold">{{ $plan->badge }}</span>
                             @endif
-                            <div
-                                class="{{ $isPopular ? 'bg-zinc-950 text-white ring-1 ring-white/10 shadow-2xl shadow-brand-500/20' : 'bg-white border border-zinc-200 hover:border-brand-200' }} rounded-3xl p-10 flex flex-col h-full hover-lift">
-                                <div class="mb-8">
-                                    <h5
-                                        class="text-sm font-bold {{ $isPopular ? 'text-brand-400' : 'text-zinc-400' }} uppercase tracking-widest mb-4">
-                                        {{ $plan->name }}</h5>
-                                    <div
-                                        class="text-5xl font-bold font-display {{ $isPopular ? 'text-white' : 'text-zinc-900' }}">
-                                        {{ $plan->price_text }}
-                                    </div>
-                                </div>
-
-                                @if($plan->features)
-                                    <ul class="space-y-4 mb-10 flex-1">
-                                        @foreach($plan->features as $feat)
-                                            <li
-                                                class="flex items-center gap-3 text-sm {{ $isPopular ? 'text-zinc-300' : 'text-zinc-600' }}">
-                                                <div
-                                                    class="w-5 h-5 rounded-full {{ $isPopular ? 'bg-brand-500/20 text-brand-400' : 'bg-emerald-50 text-emerald-500' }} flex items-center justify-center shrink-0">
-                                                    <i class="feather-check text-[10px]"></i>
-                                                </div>
-                                                {{ $feat }}
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-
-                                <a href="{{ $plan->cta_link ?? '#contact' }}"
-                                    class="block w-full py-4 text-center rounded-2xl font-bold text-sm {{ $isPopular ? 'bg-gradient-to-r from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/30 hover:shadow-brand-500/50' : 'bg-zinc-900 text-white hover:bg-zinc-800' }} transition-all duration-300 hover:-translate-y-0.5">
-                                    {{ $plan->cta_text ?? 'Contact Us' }}
-                                </a>
-                            </div>
                         </div>
-                    @endforeach
-                </div>
+
+                        <div class="font-display text-4xl font-extrabold mb-6 {{ $isPopular ? 'text-white' : 'text-zinc-950' }}">
+                            {{ $plan->price_text }}
+                        </div>
+
+                        @if($plan->features)
+                            <ul class="space-y-3 mb-8 flex-1 text-sm">
+                                @foreach($plan->features as $feat)
+                                    <li class="flex items-start gap-2.5 {{ $isPopular ? 'text-zinc-200' : 'text-zinc-700' }}">
+                                        <i class="feather-check mt-1 text-xs shrink-0 {{ $isPopular ? 'text-emerald-400' : 'text-brand-600' }}" aria-hidden="true"></i>
+                                        <span>{{ $feat }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        <a href="{{ $plan->cta_link ?? route('enquiry') }}"
+                           class="inline-flex justify-center items-center min-h-12 px-6 py-3 rounded-xl font-semibold text-sm transition-colors {{ $isPopular ? 'bg-brand-600 hover:bg-brand-500 text-white' : 'bg-zinc-950 hover:bg-brand-600 text-white' }}">
+                            {{ $plan->cta_text ?? 'Request Demo' }}
+                        </a>
+                    </div>
+                @endforeach
             </div>
-        </section>
+        </div>
+    </section>
     @endif
 
-    <!-- Pricing FAQ -->
+    <!-- Semantic Feature Highlights Table -->
+    <section class="py-20 bg-zinc-50 border-b border-zinc-200/80 reveal">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="font-display font-extrabold text-zinc-950 section-headline mb-2">Included Platform Infrastructure</h2>
+                <p class="text-sm sm:text-base text-zinc-600">Core clinical reliability standards built into our deployment architecture.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <caption class="sr-only">Core {{ $siteName }} deployment capabilities by lab stage</caption>
+                    <thead>
+                        <tr class="border-b border-zinc-200 bg-zinc-50/80 text-xs font-bold uppercase tracking-wider text-zinc-600">
+                            <th scope="col" class="py-4 px-5">Capability</th>
+                            <th scope="col" class="py-4 px-5">Single Lab</th>
+                            <th scope="col" class="py-4 px-5">Multi-Branch / Chain</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-100">
+                        <tr>
+                            <th scope="row" class="py-4 px-5 font-semibold text-zinc-900">Smart POS Billing &amp; Barcode Stickers</th>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">Included</td>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">Included + Branch Rules</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="py-4 px-5 font-semibold text-zinc-900">ASTM &amp; HL7 Analyzer Bridge Agent</th>
+                            <td class="py-4 px-5 text-zinc-700">Supported</td>
+                            <td class="py-4 px-5 text-zinc-700">Multi-Analyzer Fleet</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="py-4 px-5 font-semibold text-zinc-900">B2B Collection Center, Doctor &amp; Agent Portals</th>
+                            <td class="py-4 px-5 text-zinc-700">Optional Add-on</td>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">Full Wallet &amp; Settlements</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="py-4 px-5 font-semibold text-zinc-900">Patient Portal &amp; QR PDF Reports</th>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">Included</td>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">Included + Custom Letterhead</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="py-4 px-5 font-semibold text-zinc-900">Home Collection &amp; Phlebotomist App</th>
+                            <td class="py-4 px-5 text-zinc-700">Supported</td>
+                            <td class="py-4 px-5 text-emerald-700 font-medium">GPS &amp; Cash Handover</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing FAQs -->
     @if($faqs->count())
-        <section class="py-24 bg-zinc-50/50">
-            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-16 reveal">
-                    <h3 class="font-display text-3xl font-bold text-zinc-900">{!! format_landing_title($faqTitle, 'gradient-text') !!}</h3>
-                </div>
-                <div class="space-y-4" x-data="{ active: null }">
-                    @foreach($faqs as $faq)
-                        <div class="reveal bg-white rounded-2xl border border-zinc-100 overflow-hidden" x-data>
-                            <button @click="active = active === {{ $faq->id }} ? null : {{ $faq->id }}"
-                                class="w-full flex items-center justify-between p-6 text-left">
-                                <h6 class="font-bold text-zinc-900 pr-4">{{ $faq->question }}</h6>
-                                <i class="feather-chevron-down text-zinc-400 transition-transform duration-300 shrink-0"
-                                    :class="active === {{ $faq->id }} ? 'rotate-180' : ''"></i>
-                            </button>
-                            <div x-show="active === {{ $faq->id }}" x-collapse>
-                                <div class="px-6 pb-6 text-sm text-zinc-500 leading-relaxed">{{ $faq->answer }}</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+    <section class="py-20 bg-white border-b border-zinc-100 reveal" aria-labelledby="pricing-faq-heading">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 id="pricing-faq-heading" class="font-display font-extrabold text-zinc-950 section-headline">
+                    {!! format_landing_title($faqTitle) !!}
+                </h2>
             </div>
-        </section>
+
+            <div class="space-y-3">
+                @foreach($faqs as $faq)
+                    <details class="faq-item bg-white rounded-2xl border border-zinc-200 hover:border-brand-300 px-5 sm:px-6 transition-colors">
+                        <summary class="faq-summary py-4 font-semibold text-zinc-950 text-base">
+                            <span>{{ $faq->question }}</span>
+                        </summary>
+                        <div class="pb-5 pl-8 text-sm sm:text-base text-zinc-600 leading-relaxed">
+                            {{ $faq->answer }}
+                        </div>
+                    </details>
+                @endforeach
+            </div>
+        </div>
+    </section>
     @endif
 
-    <!-- CTA -->
-    <section class="py-28 bg-zinc-950 text-center relative overflow-hidden">
-        <div class="absolute inset-0 bg-grid opacity-5"></div>
-        <div class="relative z-10 reveal">
-            <h2 class="font-display text-5xl font-bold text-white mb-6 tracking-tight">{!! format_landing_title($ctaTitle, 'text-brand-400') !!}</h2>
-            <p class="text-zinc-400 max-w-2xl mx-auto mb-12 text-lg">{{ $ctaDesc }}</p>
-            <a href="#contact"
-                class="inline-block px-14 py-5 bg-gradient-to-r from-brand-500 to-brand-700 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-brand-500/30 hover:-translate-y-1 transition-all duration-300">
-                Contact Sales
-            </a>
+    <!-- Working CTA -->
+    <section class="py-20 sm:py-24 bg-zinc-950 text-white text-center clinical-dark-grid">
+        <div class="max-w-3xl mx-auto px-4 space-y-6">
+            <h2 class="font-display font-extrabold text-white section-headline">{!! format_landing_title($ctaTitle, 'text-brand-400') !!}</h2>
+            <p class="text-zinc-300 max-w-2xl mx-auto text-base sm:text-lg">{{ $ctaDesc }}</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3.5 pt-2">
+                <a href="{{ route('enquiry') }}" class="inline-flex justify-center items-center gap-2 min-h-12 px-8 py-3.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl font-bold text-sm sm:text-base shadow-lg transition-colors">
+                    <span>Request Demo &amp; Quote</span>
+                    <i class="feather-arrow-right text-sm" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('contact') }}" class="inline-flex justify-center items-center min-h-12 px-8 py-3.5 bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 rounded-xl font-semibold text-sm sm:text-base transition-colors">
+                    Contact Sales
+                </a>
+            </div>
         </div>
     </section>
 </x-landing-layout>

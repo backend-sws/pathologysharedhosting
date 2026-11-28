@@ -1,50 +1,106 @@
+@php
+    $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
+    $steps = [
+        [
+            'step' => '01',
+            'title' => 'Patient Registration & Smart Billing',
+            'desc' => 'Register walk-in, doctor-referred, or B2B collection center patients in seconds. Auto-generate sample barcodes, apply memberships or voucher discounts, and settle multi-mode invoices.',
+            'icon' => 'feather-user-plus',
+            'badge' => 'bg-brand-50 text-brand-700 border-brand-200',
+            'features' => ['Thermal barcode stickers', 'Split UPI + cash payments', 'B2B partner pricing', 'Test & package bundling'],
+            'meta' => 'POS & ACCESSIONING',
+            'snippet' => ['Patient: Meera Iyer (29F)', 'Barcode: LAB-2611-8910', 'Invoice: Paid & Queued'],
+        ],
+        [
+            'step' => '02',
+            'title' => 'Sample Processing & Analyzer Sync',
+            'desc' => 'Route barcoded tubes from collection centers or home visits to the lab bench. Results sync directly from analyzers via ASTM/HL7 drivers or structured formula entry.',
+            'icon' => 'feather-cpu',
+            'badge' => 'bg-sky-50 text-sky-700 border-sky-200',
+            'features' => ['ASTM / HL7 live import', 'Home visit rider tracking', 'Auto age/sex ref ranges', 'Consumption deduction'],
+            'meta' => 'BENCH & ANALYZER BRIDGE',
+            'snippet' => ['Analyzer: Mindray BC-5150', 'Params Matched: 22/22', 'Alerts: 1 High Flagged'],
+        ],
+        [
+            'step' => '03',
+            'title' => 'Pathologist Verification & Approval',
+            'desc' => 'Pathologists inspect abnormal highlights, review historical delta values, attach clinical interpretation notes, and approve reports with authorized digital signatures.',
+            'icon' => 'feather-check-circle',
+            'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'features' => ['Digital e-signatures', 'Clinical interpretation', 'QR authenticity hash', 'Audit-logged changes'],
+            'meta' => 'CLINICAL SIGN-OFF',
+            'snippet' => ['Reviewer: MD Pathologist', 'Abnormal Flags Verified', 'Status: Approved PDF Ready'],
+        ],
+        [
+            'step' => '04',
+            'title' => 'Automated Delivery & Partner Settlements',
+            'desc' => 'Share downloadable QR-verified reports immediately via Patient Portal, WhatsApp, or B2B Center dashboards, while doctor and agent commissions settle transparently.',
+            'icon' => 'feather-send',
+            'badge' => 'bg-amber-50 text-amber-700 border-amber-200',
+            'features' => ['Patient Download Portal', 'WhatsApp share links', 'Collection center ledger', 'Doctor/Agent payouts'],
+            'meta' => 'DELIVERY & RECONCILIATION',
+            'snippet' => ['Portal Status: Published', 'CC Balance Updated', 'Payout Entry Logged'],
+        ],
+    ];
+@endphp
+
 <x-landing-layout>
-    <x-slot name="title">How It Works - {{ \App\Models\SiteSetting::get('site_name', 'SWS Pathology') }}</x-slot>
+    <x-slot name="title">How It Works - {{ $siteName }}</x-slot>
 
     <!-- Hero -->
-    <section class="pt-32 pb-20 relative overflow-hidden">
-        <div class="absolute top-0 left-1/2 w-[800px] h-[600px] bg-brand-500/10 blur-[200px] rounded-full -translate-x-1/2 z-0"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-brand-50 text-brand-600 text-[11px] font-bold uppercase tracking-wider mb-6">Workflow</span>
-            <h1 class="font-display text-5xl md:text-7xl font-extrabold tracking-tight mb-8">{!! format_landing_title(\App\Models\SiteSetting::get('how_hero_title', 'How SWS Automates Your Lab'), 'gradient-text') !!}</h1>
-            <p class="text-xl text-zinc-500 max-w-2xl mx-auto leading-relaxed">{{ \App\Models\SiteSetting::get('how_hero_desc', 'A step-by-step look at how samples move from collection to automated reporting with zero manual friction.') }}</p>
+    <section class="surface-tint clinical-grid-bg border-b border-zinc-200/80 pt-16 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-zinc-200 shadow-xs text-brand-700 text-xs font-bold uppercase tracking-widest">
+                4-Stage Diagnostic Workflow
+            </span>
+            <h1 class="font-display font-extrabold tracking-tight text-zinc-950 page-headline max-w-4xl mx-auto">
+                {!! format_landing_title(\App\Models\SiteSetting::get('how_hero_title', 'How ZytrixonLabs *Automates Your Lab*')) !!}
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto leading-relaxed prose-lead">
+                {{ \App\Models\SiteSetting::get('how_hero_desc', 'A step-by-step look at how samples move from collection to automated reporting with zero manual friction.') }}
+            </p>
         </div>
     </section>
 
-    <!-- Steps -->
-    <section class="py-24">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            @foreach([
-                ['step' => '01', 'title' => 'Patient Registration & Billing', 'desc' => 'Register patients in seconds with our Smart POS. Auto-generate barcoded samples, apply test packages and membership discounts, and create instant invoices with multiple payment options.', 'icon' => 'feather-user-plus', 'color' => 'brand', 'features' => ['Barcode generation', 'Multi-payment options', 'Membership pricing', 'Test packages']],
-                ['step' => '02', 'title' => 'Sample Processing & Entry', 'desc' => 'Track samples through your lab workflow. Enter results manually or sync directly from analyzers. Smart reference range flagging alerts pathologists to abnormal values instantly.', 'icon' => 'feather-cpu', 'color' => 'indigo', 'features' => ['Sample tracking', 'Analyzer integration', 'Auto reference ranges', 'Quality checks']],
-                ['step' => '03', 'title' => 'Verification & Approval', 'desc' => 'Pathologists review flagged results, add clinical notes, and digitally sign reports with a single click. Multi-level approval workflows ensure quality compliance.', 'icon' => 'feather-check-circle', 'color' => 'emerald', 'features' => ['Digital signatures', 'Multi-level approval', 'Clinical annotations', 'QR verification']],
-                ['step' => '04', 'title' => 'Report Delivery & Follow-up', 'desc' => 'Approved reports are instantly delivered via SMS, WhatsApp, email, or the patient portal. Patients can download verified PDFs with QR authentication.', 'icon' => 'feather-send', 'color' => 'amber', 'features' => ['WhatsApp delivery', 'SMS notifications', 'Patient portal', 'PDF download']],
-            ] as $i => $step)
-                <div class="reveal grid md:grid-cols-2 gap-12 items-center mb-20 {{ $i % 2 !== 0 ? 'md:grid-flow-dense' : '' }}">
-                    <div class="{{ $i % 2 !== 0 ? 'md:col-start-2' : '' }}">
-                        <div class="flex items-center gap-4 mb-6">
-                            <span class="w-12 h-12 bg-{{ $step['color'] }}-50 rounded-2xl flex items-center justify-center text-{{ $step['color'] }}-600 font-display font-bold text-lg">{{ $step['step'] }}</span>
-                            <div class="h-px flex-1 bg-{{ $step['color'] }}-100"></div>
+    <!-- Steps Pipeline -->
+    <section class="py-20 sm:py-24 bg-white border-b border-zinc-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-20">
+            @foreach($steps as $i => $step)
+                <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center reveal">
+                    <div class="lg:col-span-7 {{ $i % 2 !== 0 ? 'lg:order-2' : '' }} space-y-5">
+                        <div class="flex items-center gap-3.5">
+                            <span class="px-3.5 py-1.5 rounded-xl border font-mono font-bold text-sm {{ $step['badge'] }}">STEP {{ $step['step'] }}</span>
+                            <div class="h-px flex-1 bg-zinc-200"></div>
                         </div>
-                        <h3 class="font-display text-3xl font-bold mb-4 tracking-tight">{{ $step['title'] }}</h3>
-                        <p class="text-zinc-500 leading-relaxed mb-6">{{ $step['desc'] }}</p>
-                        <div class="grid grid-cols-2 gap-3">
+
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{{ $step['title'] }}</h2>
+                        <p class="text-zinc-600 leading-relaxed text-sm sm:text-base prose-lead">{{ $step['desc'] }}</p>
+
+                        <div class="grid sm:grid-cols-2 gap-3 pt-1">
                             @foreach($step['features'] as $feat)
-                                <div class="flex items-center gap-2 text-sm text-zinc-600">
-                                    <i class="feather-check text-{{ $step['color'] }}-500 text-xs"></i>
+                                <div class="flex items-center gap-2.5 text-sm font-medium text-zinc-800">
+                                    <i class="feather-check text-emerald-600 shrink-0" aria-hidden="true"></i>
                                     <span>{{ $feat }}</span>
                                 </div>
                             @endforeach
                         </div>
                     </div>
 
-                    <div class="{{ $i % 2 !== 0 ? 'md:col-start-1' : '' }}">
-                        <div class="bg-{{ $step['color'] }}-50/50 rounded-3xl p-8 flex items-center justify-center min-h-[280px] border border-{{ $step['color'] }}-100">
-                            <div class="text-center">
-                                <div class="w-20 h-20 bg-{{ $step['color'] }}-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                                    <i class="{{ $step['icon'] }} text-{{ $step['color'] }}-600 text-3xl"></i>
-                                </div>
-                                <p class="text-sm font-bold text-{{ $step['color'] }}-600">Step {{ $step['step'] }}</p>
+                    <div class="lg:col-span-5 {{ $i % 2 !== 0 ? 'lg:order-1' : '' }}">
+                        <div class="bg-zinc-950 text-white rounded-3xl p-6 border border-zinc-800 shadow-xl space-y-5">
+                            <div class="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+                                <span class="font-mono text-[11px] text-zinc-400">{{ $step['meta'] }}</span>
+                                <span class="w-9 h-9 rounded-xl bg-brand-600/20 border border-brand-500/30 text-brand-400 flex items-center justify-center">
+                                    <i class="{{ $step['icon'] }}" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <div class="space-y-2.5">
+                                @foreach($step['snippet'] as $line)
+                                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 font-mono text-xs text-zinc-200 flex items-center gap-2.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                                        <span>{{ $line }}</span>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     </div>
@@ -53,14 +109,19 @@
         </div>
     </section>
 
-    <!-- CTA -->
-    <section class="py-28 text-center">
-        <div class="max-w-3xl mx-auto px-4 reveal">
-            <h2 class="font-display text-4xl font-bold mb-8 tracking-tight">Ready to <span class="gradient-text">Get Started?</span></h2>
-            <p class="text-zinc-500 mb-10 text-lg">See how simple it is to transform your lab operations.</p>
-            <div class="flex flex-wrap justify-center gap-4">
-                <a href="#contact" class="px-8 py-4 bg-gradient-to-r from-brand-500 to-brand-700 text-white rounded-2xl font-bold shadow-xl shadow-brand-500/25 hover:-translate-y-1 transition-all duration-300">Contact Us</a>
-                <a href="{{ route('enquiry') }}" class="px-8 py-4 bg-white text-zinc-700 rounded-2xl font-bold border border-zinc-200 hover:border-brand-300 hover:text-brand-600 transition-all duration-300">Request Demo</a>
+    <!-- Working CTA -->
+    <section class="py-20 sm:py-24 bg-zinc-50 text-center">
+        <div class="max-w-3xl mx-auto px-4 space-y-6">
+            <h2 class="font-display font-extrabold text-zinc-950 section-headline">Ready to Streamline Every Sample?</h2>
+            <p class="text-zinc-600 text-base sm:text-lg prose-lead mx-auto">Book a live session with our onboarding specialists to map your branches, machines, and B2B centers.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3.5 pt-2">
+                <a href="{{ route('enquiry') }}" class="inline-flex justify-center items-center gap-2 min-h-12 px-8 py-3.5 bg-zinc-950 hover:bg-brand-600 text-white rounded-xl font-semibold text-sm sm:text-base shadow-lg transition-colors">
+                    <span>Request Demo</span>
+                    <i class="feather-arrow-right text-sm" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('contact') }}" class="inline-flex justify-center items-center min-h-12 px-8 py-3.5 bg-white text-zinc-800 hover:bg-zinc-100 border border-zinc-200 rounded-xl font-semibold text-sm sm:text-base transition-colors">
+                    Contact Us
+                </a>
             </div>
         </div>
     </section>

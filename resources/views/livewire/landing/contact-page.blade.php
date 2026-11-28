@@ -1,133 +1,132 @@
 @php
-    $contactEmail = \App\Models\SiteSetting::get('contact_email', 'support@swspathology.com');
+    $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
+    $contactEmail = \App\Models\SiteSetting::get('contact_email', 'support@zytrixonlabs.com');
     $contactPhone = \App\Models\SiteSetting::get('contact_phone', '+91 98765 43210');
     $contactAddress = \App\Models\SiteSetting::get('contact_address', 'New Delhi, India');
     $contactWhatsapp = \App\Models\SiteSetting::get('contact_whatsapp', '+91 98765 43210');
+
+    $channels = [
+        ['icon' => 'feather-mail', 'label' => 'Email Support', 'value' => $contactEmail, 'badge' => 'bg-brand-50 text-brand-700 border-brand-200', 'link' => 'mailto:'.$contactEmail, 'external' => false],
+        ['icon' => 'feather-phone', 'label' => 'Call Onboarding', 'value' => $contactPhone, 'badge' => 'bg-sky-50 text-sky-700 border-sky-200', 'link' => 'tel:'.$contactPhone, 'external' => false],
+        ['icon' => 'feather-message-circle', 'label' => 'WhatsApp', 'value' => $contactWhatsapp, 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'link' => 'https://wa.me/'.preg_replace('/[^0-9]/', '', $contactWhatsapp), 'external' => true],
+        ['icon' => 'feather-map-pin', 'label' => 'Headquarters', 'value' => $contactAddress, 'badge' => 'bg-amber-50 text-amber-700 border-amber-200', 'link' => null, 'external' => false],
+    ];
 @endphp
 
-<div class="bg-white text-zinc-700 selection:bg-brand-500/10 selection:text-brand-700 font-sans overflow-hidden">
-
+<div>
     <!-- Hero -->
-    <section class="pt-32 pb-20 relative overflow-hidden bg-zinc-50 border-b border-zinc-100">
-        <div class="absolute inset-0 z-0 pointer-events-none">
-            <div class="absolute top-0 right-1/4 w-[600px] h-[600px] bg-brand-400/10 blur-[150px] rounded-full translate-x-1/2 -translate-y-1/4"></div>
-            <div class="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-emerald-400/5 blur-[150px] rounded-full -translate-x-1/2 translate-y-1/4"></div>
-        </div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 reveal">
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-zinc-200 shadow-sm text-brand-600 text-xs font-bold uppercase tracking-widest mb-8">
-                <i class="feather-mail text-sm"></i> Get In Touch
+    <section class="surface-tint clinical-grid-bg border-b border-zinc-200/80 pt-16 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-zinc-200 shadow-xs text-brand-700 text-xs font-bold uppercase tracking-widest">
+                <i class="feather-mail" aria-hidden="true"></i> Get In Touch
             </span>
-
-            <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-6 text-zinc-900 leading-[1.1]">
-                Contact <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Our Team</span>
+            <h1 class="font-display font-extrabold tracking-tight text-zinc-950 page-headline">
+                Contact <span class="text-brand-600">Our Team</span>
             </h1>
-
-            <p class="text-xl text-zinc-600 max-w-2xl mx-auto leading-relaxed font-medium mb-10">
-                Whether you're a single clinic or a multi-city diagnostic chain, we're here to help you scale your operations.
+            <p class="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto leading-relaxed prose-lead">
+                Whether you run a single diagnostic clinic or a multi-city network, our specialists are ready to help you launch smoothly.
             </p>
         </div>
     </section>
 
-    <!-- Contact Grid -->
-    <section class="py-24 relative bg-white z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-16">
-
-            <!-- Info Side -->
-            <div class="lg:col-span-5 reveal-left space-y-10">
-                <div>
-                    <h3 class="font-display text-3xl md:text-4xl font-extrabold mb-4 tracking-tight text-zinc-900">
-                        We'd Love to <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Hear From You</span>
-                    </h3>
-                    <p class="text-zinc-600 leading-relaxed font-medium">Fill out the form or reach us directly through any of the channels below. Our team typically responds within 2 hours.</p>
+    <!-- Contact Split Grid -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-12 items-start">
+            <div class="lg:col-span-5 space-y-6">
+                <div class="space-y-3">
+                    <h2 class="font-display font-extrabold text-zinc-950 section-headline">Direct Support Channels</h2>
+                    <p class="text-zinc-600 leading-relaxed text-sm sm:text-base">Fill out the form or contact us directly via any channel below. Typical response time is under 2 business hours.</p>
                 </div>
 
-                <div class="grid gap-4">
-                    @foreach([
-                        ['icon' => 'feather-mail', 'label' => 'Email Support', 'value' => $contactEmail, 'color' => 'brand', 'link' => 'mailto:'.$contactEmail],
-                        ['icon' => 'feather-phone', 'label' => 'Call Us', 'value' => $contactPhone, 'color' => 'indigo', 'link' => 'tel:'.$contactPhone],
-                        ['icon' => 'feather-message-circle', 'label' => 'WhatsApp', 'value' => $contactWhatsapp, 'color' => 'emerald', 'link' => 'https://wa.me/'.preg_replace('/[^0-9]/', '', $contactWhatsapp)],
-                        ['icon' => 'feather-map-pin', 'label' => 'Headquarters', 'value' => $contactAddress, 'color' => 'amber', 'link' => '#'],
-                    ] as $info)
-                        <a href="{{ $info['link'] }}" class="bg-white rounded-2xl p-5 border border-zinc-200 hover:border-{{ $info['color'] }}-300 hover:shadow-lg hover:shadow-{{ $info['color'] }}-500/5 transition-all duration-300 flex items-center gap-5 group hover:-translate-y-1">
-                            <div class="w-14 h-14 rounded-xl bg-{{ $info['color'] }}-50 text-{{ $info['color'] }}-600 flex items-center justify-center group-hover:bg-{{ $info['color'] }}-500 group-hover:text-white transition-colors duration-300">
-                                <i class="{{ $info['icon'] }} text-xl"></i>
+                <div class="grid gap-3.5">
+                    @foreach($channels as $ch)
+                        @if($ch['link'])
+                            <a href="{{ $ch['link'] }}"
+                               @if($ch['external']) target="_blank" rel="noopener noreferrer" @endif
+                               class="bg-zinc-50 hover:bg-white rounded-2xl p-4 border border-zinc-200 hover:border-brand-300 shadow-xs transition-all flex items-center gap-4">
+                                <span class="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 {{ $ch['badge'] }}">
+                                    <i class="{{ $ch['icon'] }} text-lg" aria-hidden="true"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">{{ $ch['label'] }}</p>
+                                    <p class="text-sm font-bold text-zinc-950 break-all">{{ $ch['value'] }}</p>
+                                </div>
+                            </a>
+                        @else
+                            <div class="bg-zinc-50 rounded-2xl p-4 border border-zinc-200 flex items-center gap-4">
+                                <span class="w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 {{ $ch['badge'] }}">
+                                    <i class="{{ $ch['icon'] }} text-lg" aria-hidden="true"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">{{ $ch['label'] }}</p>
+                                    <p class="text-sm font-bold text-zinc-950">{{ $ch['value'] }}</p>
+                                </div>
                             </div>
-                            <div>
-                                <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-0.5">{{ $info['label'] }}</p>
-                                <p class="text-sm font-bold text-zinc-900 group-hover:text-{{ $info['color'] }}-600 transition-colors">{{ $info['value'] }}</p>
-                            </div>
-                        </a>
+                        @endif
                     @endforeach
                 </div>
             </div>
 
-            <!-- Form Side -->
-            <div class="lg:col-span-7 reveal-right">
-                <div class="bg-white rounded-[2.5rem] p-8 md:p-12 border border-zinc-200 shadow-2xl shadow-zinc-200/50 relative overflow-hidden h-full flex flex-col justify-center">
-
-                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-brand-500 to-indigo-500"></div>
-
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-3xl p-7 sm:p-10 border border-zinc-200 shadow-xl shadow-zinc-900/5">
                     @if($submitted)
-                        <div class="text-center py-10 px-4 animate-fade-in-up">
-                            <div class="w-24 h-24 bg-emerald-50 border-8 border-emerald-50/50 rounded-full flex items-center justify-center mx-auto mb-8 relative">
-                                <div class="absolute inset-0 rounded-full bg-emerald-100 animate-ping opacity-50"></div>
-                                <i class="feather-check text-4xl text-emerald-500 relative z-10"></i>
+                        <div class="text-center py-8 space-y-4" role="status" aria-live="polite">
+                            <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-700">
+                                <i class="feather-check text-2xl" aria-hidden="true"></i>
                             </div>
-
-                            <h3 class="font-display text-3xl font-bold text-zinc-900 mb-4">Message Sent!</h3>
-                            <p class="text-zinc-600 font-medium mb-10 max-w-sm mx-auto">Thank you for reaching out. Our support team has received your message and will get back to you shortly.</p>
-
-                            <button wire:click="$set('submitted', false)" class="inline-flex items-center gap-2 px-8 py-3.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 rounded-full font-bold transition-colors duration-300">
-                                <i class="feather-refresh-cw text-sm"></i> Send Another Message
+                            <h3 class="font-display text-2xl font-bold text-zinc-950">Message Sent!</h3>
+                            <p class="text-sm text-zinc-600 max-w-sm mx-auto">Thank you for contacting {{ $siteName }}. Our team has logged your request and will get back shortly.</p>
+                            <button type="button" wire:click="$set('submitted', false)" class="inline-flex items-center gap-2 min-h-11 px-6 py-2.5 bg-zinc-950 hover:bg-brand-600 text-white rounded-xl font-semibold text-sm transition-colors">
+                                <i class="feather-refresh-cw text-xs" aria-hidden="true"></i> Send Another Message
                             </button>
                         </div>
                     @else
-                        <div class="relative z-10">
-                            <div class="mb-8">
-                                <h3 class="font-display text-2xl font-bold text-zinc-900 mb-2">Send a Message</h3>
-                                <p class="text-sm text-zinc-500 font-medium">Fill in your details below and we'll connect with you.</p>
+                        <div class="mb-7">
+                            <h3 id="livewire-contact-heading" class="font-display text-2xl font-bold text-zinc-950 mb-1.5">Send a Message</h3>
+                            <p class="text-sm text-zinc-600">Fields marked with * are required.</p>
+                        </div>
+
+                        <form wire:submit="submit" class="space-y-5" aria-labelledby="livewire-contact-heading">
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div class="field-group">
+                                    <label for="contact-name" class="block text-sm font-semibold text-zinc-800 mb-1.5">Full Name <span class="text-rose-600" aria-hidden="true">*</span></label>
+                                    <input type="text" id="contact-name" wire:model="name" required autocomplete="name" enterkeyhint="next" data-error="contact-name-err" @error('name') aria-invalid="true" @enderror class="landing-input" placeholder="Dr. Rahul Verma">
+                                    <p id="contact-name-err" class="field-error-msg"><span role="img" aria-label="Error">!</span> Please enter your full name (min 2 characters).</p>
+                                    @error('name') <p class="text-xs text-rose-700 font-medium mt-1.5" role="alert">{{ $message }}</p> @enderror
+                                </div>
+
+                                <div class="field-group">
+                                    <label for="contact-phone" class="block text-sm font-semibold text-zinc-800 mb-1.5">Phone Number</label>
+                                    <input type="tel" id="contact-phone" wire:model="phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" @error('phone') aria-invalid="true" @enderror class="landing-input" placeholder="+91 98765 43210">
+                                    @error('phone') <p class="text-xs text-rose-700 font-medium mt-1.5" role="alert">{{ $message }}</p> @enderror
+                                </div>
                             </div>
 
-                            <form wire:submit="submit" class="space-y-6">
-                                <div class="grid md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2 block">Full Name <span class="text-rose-500">*</span></label>
-                                        <input type="text" wire:model="name" class="w-full px-5 py-4 bg-zinc-50 hover:bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-sm font-medium text-zinc-900 placeholder:text-zinc-400 shadow-sm" placeholder="Dr. Rahul Verma" required>
-                                        @error('name') <span class="text-xs text-rose-500 mt-1.5 flex items-center gap-1"><i class="feather-alert-circle"></i> {{ $message }}</span> @enderror
-                                    </div>
+                            <div class="field-group">
+                                <label for="contact-email" class="block text-sm font-semibold text-zinc-800 mb-1">Email Address <span class="text-rose-600" aria-hidden="true">*</span></label>
+                                <span id="lw-contact-email-hint" class="block text-xs text-zinc-500 mb-1.5">Format: doctor@clinic.com</span>
+                                <input type="email" id="contact-email" wire:model="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="lw-contact-email-hint" data-error="contact-email-err" @error('email') aria-invalid="true" @enderror class="landing-input" placeholder="doctor@clinic.com">
+                                <p id="contact-email-err" class="field-error-msg"><span role="img" aria-label="Error">!</span> Enter a valid email address.</p>
+                                @error('email') <p class="text-xs text-rose-700 font-medium mt-1.5" role="alert">{{ $message }}</p> @enderror
+                            </div>
 
-                                    <div>
-                                        <label class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2 block">Phone Number</label>
-                                        <input type="tel" wire:model="phone" class="w-full px-5 py-4 bg-zinc-50 hover:bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-sm font-medium text-zinc-900 placeholder:text-zinc-400 shadow-sm" placeholder="+91 XXXXX XXXXX">
-                                        @error('phone') <span class="text-xs text-rose-500 mt-1.5 flex items-center gap-1"><i class="feather-alert-circle"></i> {{ $message }}</span> @enderror
-                                    </div>
-                                </div>
+                            <div class="field-group">
+                                <label for="contact-message" class="block text-sm font-semibold text-zinc-800 mb-1">Your Message <span class="text-rose-600" aria-hidden="true">*</span></label>
+                                <span id="lw-contact-msg-hint" class="block text-xs text-zinc-500 mb-1.5">Minimum 10 characters</span>
+                                <textarea id="contact-message" wire:model="message" rows="4" required minlength="10" enterkeyhint="done" aria-describedby="lw-contact-msg-hint" data-error="contact-msg-err" @error('message') aria-invalid="true" @enderror class="landing-input resize-y" placeholder="Tell us about your laboratory requirements..."></textarea>
+                                <p id="contact-msg-err" class="field-error-msg"><span role="img" aria-label="Error">!</span> Please enter at least 10 characters describing your query.</p>
+                                @error('message') <p class="text-xs text-rose-700 font-medium mt-1.5" role="alert">{{ $message }}</p> @enderror
+                            </div>
 
-                                <div>
-                                    <label class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2 block">Email Address <span class="text-rose-500">*</span></label>
-                                    <input type="email" wire:model="email" class="w-full px-5 py-4 bg-zinc-50 hover:bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-sm font-medium text-zinc-900 placeholder:text-zinc-400 shadow-sm" placeholder="doctor@clinic.com" required>
-                                    @error('email') <span class="text-xs text-rose-500 mt-1.5 flex items-center gap-1"><i class="feather-alert-circle"></i> {{ $message }}</span> @enderror
-                                </div>
-
-                                <div>
-                                    <label class="text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-2 block">Your Message <span class="text-rose-500">*</span></label>
-                                    <textarea wire:model="message" rows="4" class="w-full px-5 py-4 bg-zinc-50 hover:bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all text-sm font-medium text-zinc-900 placeholder:text-zinc-400 resize-none shadow-sm" placeholder="Tell us about your laboratory requirements..." required></textarea>
-                                    @error('message') <span class="text-xs text-rose-500 mt-1.5 flex items-center gap-1"><i class="feather-alert-circle"></i> {{ $message }}</span> @enderror
-                                </div>
-
-                                <button type="submit" class="w-full py-4 bg-zinc-900 hover:bg-brand-600 text-white rounded-xl font-bold shadow-lg shadow-zinc-900/10 hover:shadow-brand-500/25 transition-all duration-300 flex items-center justify-center gap-2 transform hover:-translate-y-0.5" wire:loading.attr="disabled" wire:target="submit">
-                                    <span wire:loading.remove wire:target="submit" class="flex items-center gap-2">
-                                        Send Message <i class="feather-send text-sm"></i>
-                                    </span>
-                                    <span wire:loading wire:target="submit" class="flex items-center gap-2">
-                                        <i class="feather-loader animate-spin text-sm"></i> Sending...
-                                    </span>
-                                </button>
-                            </form>
-                        </div>
+                            <button type="submit" class="w-full min-h-12 py-3.5 bg-zinc-950 hover:bg-brand-600 text-white rounded-xl font-semibold text-sm sm:text-base shadow-lg shadow-zinc-950/10 transition-colors flex items-center justify-center gap-2" wire:loading.attr="disabled" wire:target="submit">
+                                <span wire:loading.remove wire:target="submit" class="inline-flex items-center gap-2">
+                                    <span>Send Message</span>
+                                    <i class="feather-send text-sm" aria-hidden="true"></i>
+                                </span>
+                                <span wire:loading wire:target="submit">Sending...</span>
+                            </button>
+                        </form>
                     @endif
-
                 </div>
             </div>
         </div>

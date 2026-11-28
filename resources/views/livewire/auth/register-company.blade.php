@@ -17,7 +17,7 @@
                         </div>
                         <span
                             class="font-display font-bold text-2xl tracking-tight text-white uppercase transition-all duration-300">
-                            SWS <span class="text-brand-400">Pathology</span>
+                            Zytrixon<span class="text-brand-400">Labs</span>
                         </span>
                     </div>
 

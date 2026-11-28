@@ -11,7 +11,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Roles & Permissions
+        // 1. Landing Page CMS Settings, Features, Plans, Testimonials & FAQs
+        $this->call(LandingPageSeeder::class);
+
+        // 2. Roles & Permissions
         $this->call(RoleSeeder::class);
 
         // 2. System Departments
@@ -20,7 +23,7 @@ class DatabaseSeeder extends Seeder
         // 2. Super Admin Account
         $superAdminRole = Role::firstOrCreate(['name' => 'super_admin']);
         $superAdmin = User::firstOrCreate(
-            ['email' => 'admin@sws.com'],
+            ['email' => 'admin@zytrixonlabs.com'],
             [
                 'name' => 'Super Admin',
                 'password' => Hash::make('password123'),
