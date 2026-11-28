@@ -124,7 +124,7 @@
         </div>
         
         <div class="mt-4 pt-4 border-top">
-            <p class="small mb-0">Need help? Contact support at <br><strong>support@swssaas.com</strong></p>
+            <p class="small mb-0">Need help? Contact support at <br><strong>support@zytrixonlabs.com</strong></p>
         </div>
     </div>
 </body>
