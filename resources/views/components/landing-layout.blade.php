@@ -34,11 +34,12 @@
         $siteFavicon = \App\Models\SiteSetting::get('site_favicon');
         $brandColor = \App\Models\SiteSetting::get('primary_color', '#0284c7');
         $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
-        $resolvedTitle = !empty($title) ? (string) $title : $pageTitle;
+        $resolvedTitle = html_entity_decode(strip_tags(!empty($title) ? (string) $title : $pageTitle), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $resolvedDesc = html_entity_decode(strip_tags((string) $pageDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     @endphp
 
     <title>{{ $resolvedTitle }}</title>
-    <meta name="description" content="{{ $pageDesc }}">
+    <meta name="description" content="{{ $resolvedDesc }}">
     <meta name="keywords" content="{{ $pageKeywords }}">
     <link rel="canonical" href="{{ $pageCanonical }}">
 
@@ -46,7 +47,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $resolvedTitle }}">
-    <meta property="og:description" content="{{ $pageDesc }}">
+    <meta property="og:description" content="{{ $resolvedDesc }}">
     <meta property="og:image" content="{{ $ogImage }}">
     <meta property="og:site_name" content="{{ $siteName }}">
 
@@ -54,7 +55,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="{{ url()->current() }}">
     <meta name="twitter:title" content="{{ $resolvedTitle }}">
-    <meta name="twitter:description" content="{{ $pageDesc }}">
+    <meta name="twitter:description" content="{{ $resolvedDesc }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
 
     <link rel="shortcut icon" type="image/x-icon" href="{{ $siteFavicon ? secure_storage_url($siteFavicon) : asset('assets/images/icon.webp') }}" />

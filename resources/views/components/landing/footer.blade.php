@@ -28,7 +28,7 @@
                     </span>
                     <div>
                         <p class="font-semibold text-zinc-100">AES-256 Encrypted</p>
-                        <p class="text-xs text-zinc-500">HIPAA-aligned clinical storage</p>
+                        <p class="text-xs text-zinc-400">HIPAA-aligned clinical storage</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -37,7 +37,7 @@
                     </span>
                     <div>
                         <p class="font-semibold text-zinc-100">ASTM &amp; HL7 Bridge</p>
-                        <p class="text-xs text-zinc-500">Bi-directional analyzer sync</p>
+                        <p class="text-xs text-zinc-400">Bi-directional analyzer sync</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -46,7 +46,7 @@
                     </span>
                     <div>
                         <p class="font-semibold text-zinc-100">Automated Backups</p>
-                        <p class="text-xs text-zinc-500">Zero-loss cloud replication</p>
+                        <p class="text-xs text-zinc-400">Zero-loss cloud replication</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
@@ -55,7 +55,7 @@
                     </span>
                     <div>
                         <p class="font-semibold text-zinc-100">Instant QR Delivery</p>
-                        <p class="text-xs text-zinc-500">WhatsApp &amp; patient portal</p>
+                        <p class="text-xs text-zinc-400">WhatsApp &amp; patient portal</p>
                     </div>
                 </div>
             </div>
@@ -140,10 +140,10 @@
             </div>
         </div>
 
-        <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-500">
+        <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-zinc-400">
             <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
                 <p>&copy; {{ date('Y') }} {{ $siteName }}. All rights reserved.</p>
-                <span class="hidden sm:inline text-zinc-700">&bull;</span>
+                <span class="hidden sm:inline text-zinc-600" aria-hidden="true">&bull;</span>
                 <p>Precision Cloud LIS by ZytrixonLabs</p>
             </div>
             <div class="inline-flex items-center gap-2.5 bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full">

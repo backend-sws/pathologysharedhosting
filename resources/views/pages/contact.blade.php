@@ -6,7 +6,7 @@
 @endphp
 
 <x-landing-layout>
-    <x-slot name="title">Contact {{ $siteName }} - Support &amp; Sales</x-slot>
+    <x-slot name="title">Contact {{ $siteName }} - Support & Sales</x-slot>
 
     <section class="surface-tint clinical-grid-bg border-b border-zinc-200/80 pt-16 pb-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">

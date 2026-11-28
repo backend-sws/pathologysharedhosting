@@ -1,12 +1,17 @@
 @php
-    $siteName = \App\Models\SiteSetting::get('site_name', 'SWS Pathology');
+    $siteName = \App\Models\SiteSetting::get('site_name', 'ZytrixonLabs');
     $siteLogo = \App\Models\SiteSetting::get('site_logo');
     $primaryColor = \App\Models\SiteSetting::get('primary_color', '#0284c7');
 
     // Split name for styling
-    $nameParts = explode(' ', $siteName);
-    $firstName = $nameParts[0] ?? 'SWS';
-    $lastName = implode(' ', array_slice($nameParts, 1)) ?: 'Pathology';
+    $nameParts = preg_split('/\s+/', trim((string) $siteName), 2);
+    if (count($nameParts) === 1 && str_ends_with($nameParts[0], 'Labs') && strlen($nameParts[0]) > 4) {
+        $firstName = substr($nameParts[0], 0, -4);
+        $lastName = 'Labs';
+    } else {
+        $firstName = $nameParts[0] ?: 'Zytrixon';
+        $lastName = $nameParts[1] ?? '';
+    }
 @endphp
 
 <div class="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex flex-col lg:flex-row font-sans selection:bg-brand-500 selection:text-white transition-colors duration-300">
@@ -41,7 +46,7 @@
                     </div>
                     <span
                         class="font-display font-bold text-2xl tracking-tight text-white uppercase transition-all duration-300">
-                        {{ $firstName }} <span class="text-brand-400">{{ $lastName }}</span>
+                        {{ $firstName }}<span class="text-brand-400">{{ str_contains($siteName, ' ') && $lastName ? ' ' : '' }}{{ $lastName }}</span>
                     </span>
                 </div>
 
@@ -85,7 +90,7 @@
                 </div>
                 <span
                     class="font-display font-bold text-xl tracking-tight text-zinc-900 dark:text-white uppercase transition-all duration-300">
-                    {{ $firstName }} <span class="text-brand-600">{{ $lastName }}</span>
+                    {{ $firstName }}<span class="text-brand-600">{{ str_contains($siteName, ' ') && $lastName ? ' ' : '' }}{{ $lastName }}</span>
                 </span>
             </div>
 
