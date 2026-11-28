@@ -423,3 +423,13 @@ Route::prefix('portal')->name('portal.')->group(function () {
         }
     });
 });
+
+// Fallback route for public storage files when symlink (`php artisan storage:link`) is unavailable on shared hosting
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace(['..', '\\'], ['', '/'], $path), '/');
+    if ($cleanPath === '' || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
+        abort(404);
+    }
+
+    return \Illuminate\Support\Facades\Storage::disk('public')->response($cleanPath);
+})->where('path', '.*')->name('storage.fallback');

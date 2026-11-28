@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('global_tests', function (Blueprint $table) {
             $table->renameColumn('suggested_price', 'mrp');
-            $table->decimal('b2b_price', 10, 2)->nullable()->after('suggested_price');
+            $table->decimal('b2b_price', 10, 2)->nullable()->after('mrp');
             $table->string('sample_type', 100)->nullable()->after('name');
             $table->integer('tat_hours')->default(24)->after('sample_type');
         });

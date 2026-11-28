@@ -277,7 +277,7 @@ class HomeCollection extends Model
                 $targetUrl = Configuration::getFor('api_webhook_url', '', $this->company_id, 'global');
             }
             if (empty($targetUrl)) {
-                $targetUrl = env('OUTSOURCELAB_WEBHOOK_URL');
+                $targetUrl = config('services.outsourcelab.webhook_url');
             }
 
             if (empty($targetUrl)) {

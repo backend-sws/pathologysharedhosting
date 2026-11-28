@@ -93,7 +93,7 @@ class ResultImporter
             'company_id' => $invoice->company_id,
             'invoice_id' => $invoice->id,
             'patient_id' => $invoice->patient_id,
-            'status'     => 'draft',
+            'status'     => 'Draft',
         ]);
 
         $machine      = $log->machine;

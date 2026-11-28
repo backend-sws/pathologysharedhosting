@@ -242,8 +242,8 @@ class PhlebotomistManager extends Component
         $phlebotomists = User::whereHas('phlebotomistProfile', fn ($q) => $q->where('company_id', $companyId))
             ->with('phlebotomistProfile')
             ->where(function ($q) {
-                $q->where('name', 'ilike', '%' . $this->searchTerm . '%')
-                  ->orWhere('phone', 'ilike', '%' . $this->searchTerm . '%');
+                $q->where('name', 'like', '%' . $this->searchTerm . '%')
+                  ->orWhere('phone', 'like', '%' . $this->searchTerm . '%');
             })
             ->orderBy('id', 'desc')
             ->paginate(10);

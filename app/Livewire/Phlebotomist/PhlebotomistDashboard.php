@@ -141,7 +141,7 @@ class PhlebotomistDashboard extends Component
         $paymentModeModel = \App\Models\PaymentMode::where('company_id', $invoice->company_id)
             ->where('is_active', true)
             ->where(function ($q) {
-                $q->where('name', 'ilike', '%' . $this->paymentMode . '%');
+                $q->where('name', 'like', '%' . $this->paymentMode . '%');
             })
             ->first() ?? \App\Models\PaymentMode::where('company_id', $invoice->company_id)->where('is_active', true)->first();
 
@@ -215,9 +215,9 @@ class PhlebotomistDashboard extends Component
 
         if (strlen($query) >= 2) {
             $testQuery->where(function ($q) use ($query) {
-                $q->where('name', 'ilike', '%' . $query . '%')
-                  ->orWhere('test_code', 'ilike', '%' . $query . '%')
-                  ->orWhere('department', 'ilike', '%' . $query . '%');
+                $q->where('name', 'like', '%' . $query . '%')
+                  ->orWhere('test_code', 'like', '%' . $query . '%')
+                  ->orWhere('department', 'like', '%' . $query . '%');
             });
         } elseif (strlen($query) > 0) {
             $this->testSearchResults = [];
@@ -444,14 +444,14 @@ class PhlebotomistDashboard extends Component
             $q = trim($this->historySearch);
             $historyQuery->where(function ($query) use ($q) {
                 $query->whereHas('invoice.patient', function ($pq) use ($q) {
-                    $pq->where('name', 'ilike', "%{$q}%")
-                       ->orWhere('phone', 'ilike', "%{$q}%");
+                    $pq->where('name', 'like', "%{$q}%")
+                       ->orWhere('phone', 'like', "%{$q}%");
                 })
                 ->orWhereHas('invoice', function ($iq) use ($q) {
-                    $iq->where('invoice_number', 'ilike', "%{$q}%");
+                    $iq->where('invoice_number', 'like', "%{$q}%");
                 })
-                ->orWhere('collection_address', 'ilike', "%{$q}%")
-                ->orWhere('sample_barcode', 'ilike', "%{$q}%");
+                ->orWhere('collection_address', 'like', "%{$q}%")
+                ->orWhere('sample_barcode', 'like', "%{$q}%");
             });
         }
 

@@ -3,6 +3,8 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Company;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -72,11 +74,10 @@ class LabManager extends Component
 
     public function render()
     {
-        $likeOperator = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite' ? 'like' : 'ilike';
         $query = Company::with('plan')
-            ->where(function ($q) use ($likeOperator) {
-                $q->where('name', $likeOperator, '%'.$this->searchTerm.'%')
-                    ->orWhere('email', $likeOperator, '%'.$this->searchTerm.'%');
+            ->where(function ($q) {
+                $q->where('name', 'like', '%'.$this->searchTerm.'%')
+                    ->orWhere('email', 'like', '%'.$this->searchTerm.'%');
             });
 
         // Apply Subscription Filters
@@ -356,6 +357,22 @@ class LabManager extends Component
         session()->flash('success', 'Lab status updated successfully.');
     }
 
+    private function relinkOrphanedBranchRecords(int $companyId, int $branchId): void
+    {
+        foreach (Schema::getTableListing(schemaQualified: false) as $tableName) {
+            if ($tableName === 'users' || $tableName === 'branches') {
+                continue;
+            }
+
+            if (Schema::hasColumns($tableName, ['company_id', 'branch_id'])) {
+                DB::table($tableName)
+                    ->where('company_id', $companyId)
+                    ->whereNull('branch_id')
+                    ->update(['branch_id' => $branchId]);
+            }
+        }
+    }
+
     public function restoreLab($id)
     {
         $company = Company::findOrFail($id);
@@ -395,30 +412,8 @@ class LabManager extends Component
                 $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'lab_admin']);
                 $admin->assignRole($role);
 
-                // --- GENIUS HISTORY RESTORER: Relink all orphaned invoices, reports, and data ---
-                $tables = \Illuminate\Support\Facades\DB::select("
-                    SELECT table_name 
-                    FROM information_schema.columns 
-                    WHERE column_name = 'branch_id' 
-                      AND table_schema = 'public'
-                      AND table_name IN (
-                          SELECT table_name 
-                          FROM information_schema.columns 
-                          WHERE column_name = 'company_id' 
-                            AND table_schema = 'public'
-                      )
-                ");
-
-                foreach ($tables as $t) {
-                    $tableName = $t->table_name;
-                    if ($tableName === 'users' || $tableName === 'branches') {
-                        continue;
-                    }
-                    \Illuminate\Support\Facades\DB::table($tableName)
-                        ->where('company_id', $company->id)
-                        ->whereNull('branch_id')
-                        ->update(['branch_id' => $branch->id]);
-                }
+                // --- Relink orphaned invoices, reports, and tenant data ---
+                $this->relinkOrphanedBranchRecords($company->id, $branch->id);
 
                 session()->flash('success', "SUCCESS: Restored Lab Admin, Branch & Linked all historical Invoices/Reports! Login Email: {$admin->email} | Password: password123");
             } else {
@@ -428,29 +423,7 @@ class LabManager extends Component
                 }
 
                 // Also trigger history relink even if admin exists to fix any loose ends
-                $tables = \Illuminate\Support\Facades\DB::select("
-                    SELECT table_name 
-                    FROM information_schema.columns 
-                    WHERE column_name = 'branch_id' 
-                      AND table_schema = 'public'
-                      AND table_name IN (
-                          SELECT table_name 
-                          FROM information_schema.columns 
-                          WHERE column_name = 'company_id' 
-                            AND table_schema = 'public'
-                      )
-                ");
-
-                foreach ($tables as $t) {
-                    $tableName = $t->table_name;
-                    if ($tableName === 'users' || $tableName === 'branches') {
-                        continue;
-                    }
-                    \Illuminate\Support\Facades\DB::table($tableName)
-                        ->where('company_id', $company->id)
-                        ->whereNull('branch_id')
-                        ->update(['branch_id' => $branch->id]);
-                }
+                $this->relinkOrphanedBranchRecords($company->id, $branch->id);
 
                 session()->flash('success', "Lab Admin restored! Relinked all historical Invoices/Reports. Name: {$admin->name} | Email: {$admin->email}");
             }

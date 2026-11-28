@@ -46,9 +46,12 @@ class AvWellcareLabTestsSeeder extends Seeder
             $company->status = 'active';
             $company->save();
 
-            try {
-                DB::statement("SELECT setval(pg_get_serial_sequence('companies', 'id'), coalesce(max(id)+1, 1), false) FROM companies;");
-            } catch (\Throwable $e) {}
+            if (DB::getDriverName() === 'pgsql') {
+                try {
+                    DB::statement("SELECT setval(pg_get_serial_sequence('companies', 'id'), coalesce(max(id)+1, 1), false) FROM companies;");
+                } catch (\Throwable $e) {
+                }
+            }
         }
 
         $this->command->info("==========================================================");

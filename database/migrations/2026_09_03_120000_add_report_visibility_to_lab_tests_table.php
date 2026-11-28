@@ -18,7 +18,7 @@ return new class extends Migration
         });
 
         Schema::table('invoice_items', function (Blueprint $table) {
-            $table->jsonb('report_options')->nullable()->after('report_comments');
+            $table->json('report_options')->nullable()->after('report_comments');
         });
     }
 

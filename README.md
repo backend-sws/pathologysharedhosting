@@ -1,6 +1,6 @@
 # Pathology SaaS - Multi-Tenant Lab Management System
 
-A premium, state-of-the-art Pathology Lab Management System (LMS) built with Laravel 11, Livewire 3, and Bootstrap 5. This system is designed as a SaaS platform allowing multiple labs to manage their operations, from POS billing and inventory to automated report generation and partner settlements.
+A premium, state-of-the-art Pathology Lab Management System (LMS) built with Laravel 12, Livewire, and Bootstrap 5. This system is designed as a SaaS platform allowing multiple labs to manage their operations, from POS billing and inventory to automated report generation and partner settlements.
 
 ---
 
@@ -28,8 +28,8 @@ A premium, state-of-the-art Pathology Lab Management System (LMS) built with Lar
 - **Membership Cards**: Dynamic QR-code enabled membership cards for returning patients.
 
 ### 🛠 Technical Excellence
-- **Cloud Storage**: Seamless integration with Cloudflare R2 for persistent PDF storage.
-- **Performance**: Redis-backed session and cache management for high-speed interactions.
+- **Cloud Storage**: Seamless integration with Cloudflare R2 for persistent PDF and media storage.
+- **Shared Hosting Ready**: Database-backed sessions, caching, and synchronous queues out of the box — no Redis or Docker required.
 - **Security**: Robust RBAC (Role-Based Access Control) using Spatie Permission.
 - **Audit Logs**: Comprehensive tracking of all critical financial and medical changes.
 
@@ -37,10 +37,10 @@ A premium, state-of-the-art Pathology Lab Management System (LMS) built with Lar
 
 ## 🚀 Tech Stack
 
-- **Backend**: Laravel 11 (PHP 8.2+)
-- **Frontend**: Livewire 3, Alpine.js, Bootstrap 5
-- **Database**: MariaDB / MySQL
-- **Caching**: Redis
+- **Backend**: Laravel 12 (PHP 8.2+)
+- **Frontend**: Livewire 4, Alpine.js, Bootstrap 5
+- **Database**: MySQL / MariaDB
+- **Session & Cache**: Database (Shared Hosting Friendly)
 - **Storage**: Cloudflare R2 (S3 Compatible)
 - **PDF Engine**: DomPDF
 - **Real-time**: Livewire SPA Mode (wire:navigate)
@@ -52,23 +52,20 @@ A premium, state-of-the-art Pathology Lab Management System (LMS) built with Lar
 ### Prerequisites
 - PHP 8.2 or higher
 - Composer
-- Node.js & NPM
-- MySQL / MariaDB
-- Redis (Optional but recommended)
+- MySQL 5.7+ / 8.0+ or MariaDB 10.4+
+- Cloudflare R2 bucket credentials
 
 ### Step-by-Step Setup
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-repo/pathology.git
-   cd pathology
+   git clone https://github.com/backend-sws/pathologysharedhosting.git
+   cd pathologysharedhosting
    ```
 
 2. **Install Dependencies**
    ```bash
-   composer install
-   npm install
-   npm run build
+   composer install --no-dev --optimize-autoloader
    ```
 
 3. **Environment Configuration**
@@ -76,17 +73,15 @@ A premium, state-of-the-art Pathology Lab Management System (LMS) built with Lar
    cp .env.example .env
    php artisan key:generate
    ```
-   *Configure your Database, Redis, and R2 credentials in the `.env` file.*
+   *Configure your MySQL database and Cloudflare R2 credentials in the `.env` file.*
 
 4. **Database Migration & Seeding**
    ```bash
    php artisan migrate --seed
    ```
 
-5. **Start the Development Server**
-   ```bash
-   php artisan serve
-   ```
+5. **Production & Shared Hosting**
+   See [DEPLOYMENT.md](DEPLOYMENT.md) for cPanel / Shared Hosting deployment instructions.
 
 ---
 

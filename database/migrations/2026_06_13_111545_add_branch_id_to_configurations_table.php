@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::table('configurations', function (Blueprint $table) {
             $table->foreignId('branch_id')->nullable()->after('company_id')->constrained()->cascadeOnDelete();
-            $table->dropUnique(['company_id', 'config_key']);
+            // Create the new composite unique index before dropping the old one so MySQL FK on company_id retains an index
             $table->unique(['company_id', 'branch_id', 'config_key']);
+            $table->dropUnique(['company_id', 'config_key']);
         });
     }
 
@@ -24,9 +25,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('configurations', function (Blueprint $table) {
-            $table->dropUnique(['company_id', 'branch_id', 'config_key']);
-            $table->dropColumn('branch_id');
             $table->unique(['company_id', 'config_key']);
+            $table->dropUnique(['company_id', 'branch_id', 'config_key']);
+            $table->dropForeign(['branch_id']);
+            $table->dropColumn('branch_id');
         });
     }
 };

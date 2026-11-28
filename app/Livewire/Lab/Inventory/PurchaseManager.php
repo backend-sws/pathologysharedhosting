@@ -316,7 +316,7 @@ class PurchaseManager extends Component
 
         if ($this->searchTerm) {
             $purchasesQuery->whereHas('supplier', function ($q) {
-                $q->where('name', 'ilike', '%' . $this->searchTerm . '%');
+                $q->where('name', 'like', '%' . $this->searchTerm . '%');
             });
         }
 

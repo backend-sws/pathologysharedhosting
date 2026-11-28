@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'outsourcelab' => [
+        'webhook_url' => env('OUTSOURCELAB_WEBHOOK_URL'),
+    ],
+
 ];

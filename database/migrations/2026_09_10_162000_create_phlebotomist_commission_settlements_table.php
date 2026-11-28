@@ -24,7 +24,7 @@ return new class extends Migration
             $table->integer('visits_count')->default(0);
             $table->timestamps();
 
-            $table->index(['company_id', 'phlebotomist_id']);
+            $table->index(['company_id', 'phlebotomist_id'], 'pcs_company_phlebo_idx');
         });
 
         Schema::table('home_collections', function (Blueprint $table) {

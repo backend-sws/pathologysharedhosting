@@ -38,13 +38,19 @@ class MaintenanceManager extends Component
                 return;
             }
 
+            if ($command === 'storage_link' && ! function_exists('symlink')) {
+                session()->flash('message', 'ℹ️ symlink() is disabled on this shared hosting server. Public files are automatically served via the built-in /storage route.');
+
+                return;
+            }
+
             Artisan::call($commands[$command]);
             $output = Artisan::output();
 
             Log::info('Superadmin ran maintenance command: '.$commands[$command], ['user_id' => auth()->id()]);
 
             session()->flash('message', '✅ Success: '.($output ?: $commands[$command].' executed.'));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Maintenance Command Error: '.$e->getMessage());
             session()->flash('error', '❌ Error: '.$e->getMessage());
         }

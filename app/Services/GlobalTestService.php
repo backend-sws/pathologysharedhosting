@@ -50,11 +50,11 @@ class GlobalTestService
     {
         $query = GlobalTest::query();
 
-        // Apply Search Filter (Using 'ilike' for PostgreSQL case-insensitive search)
+        // Apply Search Filter (MySQL utf8mb4_unicode_ci & SQLite case-insensitive LIKE)
         if (! empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'ilike', '%'.$search.'%')
-                    ->orWhere('test_code', 'ilike', '%'.$search.'%');
+                $q->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('test_code', 'like', '%'.$search.'%');
             });
         }
 

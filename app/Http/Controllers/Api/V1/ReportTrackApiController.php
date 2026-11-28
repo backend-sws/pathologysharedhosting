@@ -34,8 +34,8 @@ class ReportTrackApiController extends BaseApiController
             // 1. Direct Invoice lookup matching invoice_number or barcode (case-insensitive)
             $invoice = Invoice::where('company_id', $company->id)
                 ->where(function ($q) use ($billNumber) {
-                    $q->where('invoice_number', 'ilike', $billNumber)
-                      ->orWhere('barcode', 'ilike', $billNumber);
+                    $q->where('invoice_number', 'like', $billNumber)
+                      ->orWhere('barcode', 'like', $billNumber);
                 })
                 ->with(['patient', 'items', 'testReport'])
                 ->first();
@@ -45,8 +45,8 @@ class ReportTrackApiController extends BaseApiController
             if (!$invoice) {
                 $webBooking = WebBooking::where('company_id', $company->id)
                     ->where(function ($q) use ($billNumber) {
-                        $q->where('booking_reference', 'ilike', $billNumber)
-                          ->orWhere('external_booking_reference', 'ilike', $billNumber);
+                        $q->where('booking_reference', 'like', $billNumber)
+                          ->orWhere('external_booking_reference', 'like', $billNumber);
                     })
                     ->first();
 

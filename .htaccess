@@ -1,0 +1,29 @@
+<IfModule mod_rewrite.c>
+    Options -Indexes -MultiViews
+    RewriteEngine On
+
+    # Allow SSL / ACME domain verification
+    RewriteRule ^\.well-known/ - [L]
+
+    # Block access to hidden files and sensitive root files
+    RewriteRule ^\. - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|pint\.json|vite\.config\.js|.*\.md|.*\.log|.*\.sql|.*\.sqlite)$ - [F,L,NC]
+
+    # Block direct access to application internals and private storage
+    RewriteRule ^(app|bootstrap|bridge_agent|config|database|excel_test_files|resources|routes|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L,NC]
+
+    # Route all web requests into public/ when DocumentRoot is project root
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.(env|git|htaccess)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

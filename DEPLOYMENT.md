@@ -1,95 +1,147 @@
-# Production Deployment Guide
+# Shared Hosting & MySQL Deployment Guide (cPanel / Hostinger / DirectAdmin)
 
-This document outlines the process for deploying the application to a production server using Docker and Docker Compose.
+This guide outlines how to deploy **Pathology SaaS** on standard shared hosting using **PHP 8.2+**, **MySQL / MariaDB**, and **Cloudflare R2** (no Docker or Redis required).
 
-## Prerequisites
+---
 
-Ensure your server meets the following requirements:
+## 1. Server Requirements
 
-- **Docker**: Installed and running.
-- **Docker Compose**: Installed (usually comes with Docker Desktop or can be installed separately).
-- **Git**: Installed (for pulling code).
-- **Bash**: A Unix-like shell environment to run the deployment script.
+Ensure your hosting account provides:
 
-## Deployment Architecture
+- **PHP 8.2 or higher** (8.2 / 8.3 / 8.4 / 8.5)
+- **Required PHP Extensions:** `pdo_mysql`, `mbstring`, `openssl`, `bcmath`, `ctype`, `fileinfo`, `gd`, `json`, `tokenizer`, `xml`, `zip`, `curl`, `intl`
+- **Database:** MySQL 5.7+ / 8.0+ or MariaDB 10.4+
+- **Object Storage:** Cloudflare R2 bucket credentials (for ticket attachments, PDFs, and backups)
 
-The production setup runs on the following containers:
+---
 
-- **App (`app`)**: Runs PHP 8.5.12 FPM. This image is built in multi-stage, containing only production dependencies (Composer & NPM build artifacts).
-- **Web (`web`)**: Runs Nginx Alpine to serve static assets and proxy PHP requests to the `app` container.
-- **Database (`dbpostgres`)**: Runs PostgreSQL 15.
-- **Cache (`redis`)**: Runs Redis 7 for caching and session management.
+## 2. Database Setup (cPanel -> MySQL Databases)
 
-## Setup Steps
+1. Open **MySQL Databases** (or **Databases** in Hostinger hPanel).
+2. Create a new database (e.g., `cpaneluser_pathology`).
+3. Create a MySQL user with a strong password.
+4. Add the user to the database and grant **ALL PRIVILEGES**.
 
-### 1. Clone the Repository
+---
 
-Clone the project repository to your production server:
+## 3. Upload Project Files
 
-```bash
-git clone <your-repository-url> /var/www/pathology
-cd /var/www/pathology
-```
+> **Note:** Pre-built frontend assets are already included inside `public/assets/`, so **Node.js / NPM is NOT required** on shared hosting.
 
-### 2. Configure Environment Variables
+### Option A: Point Domain Document Root to `public/` (Recommended)
+1. Upload the project folder outside `public_html` (e.g., `/home/cpaneluser/pathology`).
+2. In cPanel **Domains**, set the domain/subdomain Document Root to `/home/cpaneluser/pathology/public`.
 
-Copy the example environment file and configure it for production:
+### Option B: Upload Directly into `public_html/`
+1. Upload all project files directly into `public_html/` (including hidden files like `.htaccess` and `.env`).
+2. The root `.htaccess` automatically blocks private directories (`app/`, `config/`, `database/`, `storage/logs/`, `.env`, etc.) and routes web traffic into `public/`.
 
-```bash
-cp .env.example .env
-```
+---
 
-Open the `.env` file and make sure to configure at least the following correctly:
+## 4. Install Composer Dependencies (if `vendor/` is not uploaded)
 
-- `APP_ENV=production`
-- `APP_DEBUG=false`
-- `APP_URL=https://your-domain.com`
-- Database credentials (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`)
-- Redis credentials if any.
-
-### 3. Make Deployment Script Executable
-
-Ensure the deployment script has execute permissions:
+If you uploaded via Git or without `vendor/`:
 
 ```bash
-chmod +x deploy.sh
+composer install --no-dev --optimize-autoloader
 ```
 
-### 4. Deploy the Application
+*(If your shared hosting has no SSH access, run `composer install --no-dev --optimize-autoloader` on your local machine and upload the `vendor/` folder inside your zip.)*
 
-Run the deployment script:
+---
+
+## 5. Configure `.env`
+
+Copy `.env.example` to `.env` and update the values:
+
+```env
+APP_NAME="Pathology SaaS"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=https://your-domain.com
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_cpanel_db_name
+DB_USERNAME=your_cpanel_db_user
+DB_PASSWORD=your_cpanel_db_password
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+
+FILESYSTEM_DISK=r2
+LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK=local
+
+R2_ACCESS_KEY_ID=your_r2_access_key
+R2_SECRET_ACCESS_KEY=your_r2_secret_key
+R2_REGION=auto
+R2_BUCKET=your_r2_bucket
+R2_ENDPOINT=https://your-account-id.r2.cloudflarestorage.com
+R2_URL=https://your-public-r2-domain.com
+R2_USE_PATH_STYLE_ENDPOINT=false
+```
+
+Generate the application key (via SSH):
 
 ```bash
-./deploy.sh
+php artisan key:generate
 ```
 
-## What the Deployment Script (`deploy.sh`) Does:
+---
 
-1. **Builds Docker Images**: It reads `docker-compose.prod.yml` and builds the `Dockerfile.prod`.
-    - **Stage 1**: Installs PHP dependencies securely (`composer install --no-dev`).
-    - **Stage 2**: Installs Node dependencies and builds frontend assets (`npm run build`).
-    - **Stage 3**: Combines both and prepares the final PHP-FPM production image.
-2. **Starts Containers**: Boots up the application (`app`, `web`, `dbpostgres`, `redis`) in detached mode.
-3. **Database Migrations**: Runs Laravel database migrations securely (`php artisan migrate --force`).
-4. **Caches Resources**: Optimizes Laravel performance by caching config, routes, views, and events.
-5. **Permissions Check**: Fixes required host-to-container permissions for Laravel `storage` and `bootstrap/cache` folders.
+## 6. Run Migrations & Seeders
 
-## Managing the Deployment
+Via SSH on the server:
 
-- **Viewing logs**:
-    ```bash
-    docker compose -f docker-compose.prod.yml logs -f
-    ```
-- **Stopping the application**:
-    ```bash
-    docker compose -f docker-compose.prod.yml down
-    ```
-- **Running Artisan Commands**:
-    ```bash
-    docker compose -f docker-compose.prod.yml exec app php artisan <command>
-    ```
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+```
 
-## SSL / HTTPS Configuration (Optional)
+*(If SSH is unavailable, run `php artisan migrate --force && php artisan db:seed --force` against a local MySQL database, export the `.sql` dump, and import it into **phpMyAdmin** in cPanel.)*
 
-This setup serves HTTP traffic over port `80`. For production, it's highly recommended to use **HTTPS**.
-You can use **Let's Encrypt** with Nginx, or put a reverse proxy like **Traefik** or **Cloudflare** in front of the server to handle SSL termination. If you update the `nginx` configuration, place your certs in the server and map them via volumes in `docker-compose.prod.yml`.
+---
+
+## 7. Folder Permissions & Storage Link
+
+Ensure writable permissions on:
+- `storage/` (recursively `755` or `775`)
+- `bootstrap/cache/` (`755` or `775`)
+
+Create the storage symlink (optional if using R2, supported automatically):
+
+```bash
+php artisan storage:link
+```
+
+*(If `symlink()` is disabled on your shared host, the built-in `/storage/{path}` fallback route automatically serves local public files.)*
+
+---
+
+## 8. Optimize & Cache for Production
+
+```bash
+php artisan optimize
+```
+
+Whenever you update `.env`, clear and rebuild caches:
+
+```bash
+php artisan optimize:clear
+php artisan optimize
+```
+
+---
+
+## 9. Setup Cron Job (Daily Database Backup to R2)
+
+In cPanel **Cron Jobs**, add a cron job running every minute:
+
+```bash
+* * * * * /usr/local/bin/php /home/cpaneluser/pathology/artisan schedule:run >> /dev/null 2>&1
+```
+
+This triggers the scheduled `db:backup-to-r2` command daily at `00:00` (`Asia/Kolkata`). It automatically uses `mysqldump` when available or falls back to a pure-PHP PDO MySQL export if `exec()` is disabled on shared hosting.

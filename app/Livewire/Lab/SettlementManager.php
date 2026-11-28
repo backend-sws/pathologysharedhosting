@@ -514,9 +514,9 @@ class SettlementManager extends Component
                     },
                 ])
                 ->when($this->searchPartner, function ($q) {
-                    $q->where(fn ($q2) => $q2->where('name', 'ilike', "%{$this->searchPartner}%")->orWhere('center_code', 'ilike', "%{$this->searchPartner}%"));
+                    $q->where(fn ($q2) => $q2->where('name', 'like', "%{$this->searchPartner}%")->orWhere('center_code', 'like', "%{$this->searchPartner}%"));
                 })
-                ->orderByRaw('pending_amount DESC NULLS LAST')
+                ->orderByRaw('CASE WHEN pending_amount IS NULL THEN 1 ELSE 0 END ASC, pending_amount DESC')
                 ->orderBy('name', 'asc')
                 ->paginate(6, ['*'], 'partnersPage');
         } else {
@@ -545,9 +545,9 @@ class SettlementManager extends Component
                     },
                 ])
                 ->when($this->searchPartner, function ($q) {
-                    $q->where(fn ($q2) => $q2->where('name', 'ilike', "%{$this->searchPartner}%")->orWhere('phone', 'like', "%{$this->searchPartner}%"));
+                    $q->where(fn ($q2) => $q2->where('name', 'like', "%{$this->searchPartner}%")->orWhere('phone', 'like', "%{$this->searchPartner}%"));
                 })
-                ->orderByRaw('pending_amount DESC NULLS LAST')
+                ->orderByRaw('CASE WHEN pending_amount IS NULL THEN 1 ELSE 0 END ASC, pending_amount DESC')
                 ->orderBy('name', 'asc')
                 ->paginate(6, ['*'], 'partnersPage');
         }

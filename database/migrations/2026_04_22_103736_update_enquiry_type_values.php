@@ -10,9 +10,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // For Postgres, we need to drop the check constraint and add a new one
-        // Laravel's enum() on Postgres creates a CHECK constraint
-        if (DB::getDriverName() === 'pgsql') {
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("ALTER TABLE enquiries MODIFY COLUMN enquiry_type ENUM('contact', 'enquiry', 'demo_request', 'website') NOT NULL DEFAULT 'contact'");
+        } elseif (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE enquiries DROP CONSTRAINT IF EXISTS enquiries_enquiry_type_check');
 
             // Change the column to include 'website'
@@ -25,7 +25,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (DB::getDriverName() === 'pgsql') {
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("ALTER TABLE enquiries MODIFY COLUMN enquiry_type ENUM('contact', 'enquiry', 'demo_request') NOT NULL DEFAULT 'contact'");
+        } elseif (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE enquiries DROP CONSTRAINT IF EXISTS enquiries_enquiry_type_check');
             DB::statement("ALTER TABLE enquiries ADD CONSTRAINT enquiries_enquiry_type_check CHECK (enquiry_type IN ('contact', 'enquiry', 'demo_request'))");
         }

@@ -190,7 +190,7 @@ class WebBookingManager extends Component
                     $patientIdString = $pPrefix . str_pad($nextPId, $pDigits, '0', STR_PAD_LEFT);
                 }
 
-                // Strictly enforce Postgres CHECK constraint values: 'Years', 'Months', 'Days'
+                // Strictly enforce ENUM values: 'Years', 'Months', 'Days'
                 $rawAgeUnit = strtolower((string) ($booking->patient_age_unit ?: 'years'));
                 $ageType = match (true) {
                     str_contains($rawAgeUnit, 'month') => 'Months',
@@ -198,7 +198,7 @@ class WebBookingManager extends Component
                     default                            => 'Years',
                 };
 
-                // Strictly enforce Postgres CHECK constraint values: 'Male', 'Female', 'Other'
+                // Strictly enforce ENUM values: 'Male', 'Female', 'Other'
                 $rawGender = strtolower((string) ($booking->patient_gender ?: 'other'));
                 $gender = match (true) {
                     str_starts_with($rawGender, 'm') => 'Male',
@@ -256,10 +256,17 @@ class WebBookingManager extends Component
             } while ($exists);
 
             // 3. Calculate Payment Status from WebBooking
-            $collectionTypeFormatted = ($booking->collection_type === 'home_collection') ? 'Home Collection' : 'Lab Visit';
-            $ccId = auth()->user()->collection_center_id 
+            $collectionTypeFormatted = ($booking->collection_type === 'home_collection') ? 'Home Collection' : 'Center';
+            $ccId = auth()->user()->collection_center_id
                 ?? \App\Models\CollectionCenter::where('company_id', $companyId)->where('is_main_lab', true)->value('id')
                 ?? \App\Models\CollectionCenter::where('company_id', $companyId)->value('id');
+
+            if (! $ccId) {
+                $ccId = \App\Models\CollectionCenter::firstOrCreate(
+                    ['company_id' => $companyId, 'name' => 'Main Lab'],
+                    ['branch_id' => $branchId, 'center_code' => 'MAIN', 'is_main_lab' => true, 'is_active' => true]
+                )->id;
+            }
 
             $isPaidOnline = (strtolower((string) $booking->payment_status) === 'paid');
             $paidAmt = $isPaidOnline ? (float) ($booking->paid_amount ?: $booking->total_amount) : 0.00;
@@ -291,9 +298,9 @@ class WebBookingManager extends Component
             if ($isPaidOnline && $paidAmt > 0) {
                 $onlineModeId = PaymentMode::where('company_id', $companyId)
                     ->where(function ($q) {
-                        $q->where('name', 'ilike', '%online%')
-                          ->orWhere('name', 'ilike', '%upi%')
-                          ->orWhere('name', 'ilike', '%razorpay%');
+                        $q->where('name', 'like', '%online%')
+                          ->orWhere('name', 'like', '%upi%')
+                          ->orWhere('name', 'like', '%razorpay%');
                     })->value('id') ?? PaymentMode::where('company_id', $companyId)->value('id');
 
                 Payment::create([

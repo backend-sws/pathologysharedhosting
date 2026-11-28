@@ -105,8 +105,8 @@ class PartnerCommissionManager extends Component
         $tests = LabTest::where('company_id', auth()->user()->company_id)
             ->where('is_active', true)
             ->where(function ($q) {
-                $q->where('name', 'ilike', '%'.$this->searchTerm.'%')
-                    ->orWhere('test_code', 'ilike', '%'.$this->searchTerm.'%');
+                $q->where('name', 'like', '%'.$this->searchTerm.'%')
+                    ->orWhere('test_code', 'like', '%'.$this->searchTerm.'%');
             })
             ->orderBy('is_package', 'desc')
             ->orderBy('name')

@@ -203,15 +203,10 @@ class HomeVisitManager extends Component
         ]);
 
         // Mark phlebotomist's cash payments as deposited
-        \App\Models\Payment::where('collected_by', $handover->phlebotomist_id)
-            ->whereDate('created_at', $handover->created_at->format('Y-m-d'))
-            ->where(function ($q) {
-                $q->whereNull('remarks')
-                  ->orWhere('remarks', 'not like', '%[Deposited at Reception%');
-            })
-            ->update([
-                'remarks' => \Illuminate\Support\Facades\DB::raw("COALESCE(remarks, '') || ' [Deposited at Reception: Approved by Lab Admin]'")
-            ]);
+        $this->markPaymentsAsDeposited(
+            \App\Models\Payment::where('collected_by', $handover->phlebotomist_id)
+                ->whereDate('created_at', $handover->created_at->format('Y-m-d'))
+        );
 
         session()->flash('message', "Cash handover of ₹" . number_format($handover->amount, 2) . " from {$handover->phlebotomist->name} approved and settled.");
     }
@@ -327,17 +322,22 @@ class HomeVisitManager extends Component
         ]);
 
         // Mark phlebotomist's cash payments as deposited
-        \App\Models\Payment::where('collected_by', $phlebo->id)
-            ->where(function ($q) {
-                $q->whereNull('remarks')
-                  ->orWhere('remarks', 'not like', '%[Deposited at Reception%');
-            })
-            ->update([
-                'remarks' => \Illuminate\Support\Facades\DB::raw("COALESCE(remarks, '') || ' [Deposited at Reception: Approved by Lab Admin]'")
-            ]);
+        $this->markPaymentsAsDeposited(
+            \App\Models\Payment::where('collected_by', $phlebo->id)
+        );
 
         $this->isDirectSettleModalOpen = false;
         session()->flash('message', "Cash handover of ₹" . number_format($this->directSettleAmount, 2) . " settled for {$phlebo->name}.");
+    }
+
+    private function markPaymentsAsDeposited($query): void
+    {
+        $query->where(function ($q) {
+            $q->whereNull('remarks')
+              ->orWhere('remarks', 'not like', '%[Deposited at Reception%');
+        })->update([
+            'remarks' => \Illuminate\Support\Facades\DB::raw("CONCAT(COALESCE(remarks, ''), ' [Deposited at Reception: Approved by Lab Admin]')"),
+        ]);
     }
 
     public function openPayoutModal($phleboId, $unpaidCommission)
@@ -431,10 +431,13 @@ class HomeVisitManager extends Component
             $query->where('branch_id', $this->filterBranch);
         }
         if ($this->searchTerm) {
-            $query->whereHas('invoice.patient', fn ($q) =>
-                $q->where('name', 'ilike', '%' . $this->searchTerm . '%')
-                  ->orWhere('phone', 'ilike', '%' . $this->searchTerm . '%')
-            )->orWhere('collection_address', 'ilike', '%' . $this->searchTerm . '%');
+            $term = '%' . $this->searchTerm . '%';
+            $query->where(function ($sub) use ($term) {
+                $sub->whereHas('invoice.patient', function ($q) use ($term) {
+                    $q->where('name', 'like', $term)
+                      ->orWhere('phone', 'like', $term);
+                })->orWhere('collection_address', 'like', $term);
+            });
         }
 
         $visits = $query->orderBy('scheduled_date', 'asc')
