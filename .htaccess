@@ -9,13 +9,16 @@
     RewriteRule ^\. - [F,L]
     RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|pint\.json|vite\.config\.js|.*\.md|.*\.log|.*\.sql|.*\.sqlite)$ - [F,L,NC]
 
-    # Block direct access to application internals and private storage
-    RewriteRule ^(app|bootstrap|bridge_agent|config|database|excel_test_files|resources|routes|tests|vendor)(/|$) - [F,L,NC]
-    RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L,NC]
-
-    # Route all web requests into public/ when DocumentRoot is project root
+    # Route all web requests into public/ FIRST
+    # (so /vendor/livewire/livewire.js → public/vendor/livewire/livewire.js works)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # Block direct filesystem access to PHP internals (runs only if not rewritten above)
+    RewriteRule ^(app|bootstrap|bridge_agent|config|database|excel_test_files|resources|routes|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L,NC]
 </IfModule>
 
 <FilesMatch "^\.(env|git|htaccess)">
